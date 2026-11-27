@@ -3,13 +3,22 @@ set -e
 
 # Variáveis
 CLASSE="Main"
+pastaC=".project-config"
 
-# Tenta carregar os arquivos
-if [[ -d ".project-config" ]]; then
-    CLASSE=$(cat ".project-config/classe.txt")
+# Tenta carregar o arquivo de classe
+if [[ -d "$pastaC" ]]; then
+	CLASSE=$(cat ".project-config/classe.txt")
 else
-    echo "Pasta de configuração não encontrada"
-    read -p "Digite o nome da classe principal: " CLASSE
+	echo "Pasta de configuração não encontrada"
+	read -p "Digite o nome da classe principal: " CLASSE
+
+	# Verifica se a pasta de configuração existe existe
+	if [[ -d "$pastaC" ]]; then
+		echo "$classe" > "$pastaC/classe.txt"
+	else
+		mkdir "$pastaC" 
+		echo "$classe" > "$pastaC/classe.txt"
+	fi
 fi
 
 # Verifica se a pasta bin existe
