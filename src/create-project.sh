@@ -34,6 +34,34 @@ else
 	cd "$projeto"
 fi
 
+# ===== Criação de pasta de versão ===== 
+# Pede se o usuário deseja criar uma pasta de versão, se sim, ele cria a pasta conforme o nome da versão escolhida, mas, caso o nome
+# Da versão esteja vazia, ele mostra um aviso e defini como 1.0 automaticamente, evitando quebrar o script de criação no meio do caminho
+
+read -p "Deseja criar uma pasta de versão? [s / n] " opcao
+
+if [[ "$opcao" = "s" ]]; then
+	read -p "Digite a versão: " versao
+
+	if [[ "$versao" = "" ]]; then
+		echo "Você não pode criar uma versão vazia! definindo como 1.0"
+		versao="1.0"
+	fi
+
+	echo "$versao" > "$configDir/versao.txt"
+	versaoDir="v - $versao"
+	mkdir "$versaoDir" "$versaoDir/src" "$versaoDir/dist" "$versaoDir/docs" "dist"
+	read -p "Escreva uma breve descrição da versão: " descricao
+	
+cat << EOF > "$versaoDir/VERSAO.md"
+# Versão $versao
+
+$descricao
+EOF
+else
+	mkdir src dist docs 
+fi
+
 # ===== Criação de pastas e recursos =====
 # Primeiro ele cria a pasta de configuração que é muito essencial, depois, pede se o usuário deseja criar um arquivo de descrição README.md,
 # caso aceite, ele pede a descrição, depois escreve um arquivo usando o "cat". Então ele pede se deseja criar também um arquivo de licença
@@ -92,34 +120,6 @@ if [[ "$opcao" = "s" ]]; then
 	esac
 fi
 
-# ===== Criação de pasta de versão ===== 
-# Pede se o usuário deseja criar uma pasta de versão, se sim, ele cria a pasta conforme o nome da versão escolhida, mas, caso o nome
-# Da versão esteja vazia, ele mostra um aviso e defini como 1.0 automaticamente, evitando quebrar o script de criação no meio do caminho
-
-read -p "Deseja criar uma pasta de versão? [s / n] " opcao
-
-if [[ "$opcao" = "s" ]]; then
-	read -p "Digite a versão: " versao
-
-	if [[ "$versao" = "" ]]; then
-		echo "Você não pode criar uma versão vazia! definindo como 1.0"
-		versao="1.0"
-	fi
-
-	echo "$versao" > "$configDir/versao.txt"
-	versaoDir="v - $versao"
-	mkdir "$versaoDir" "$versaoDir/src" "$versaoDir/dist" "$versaoDir/docs" "dist"
-	read -p "Escreva uma breve descrição da versão: " descricao
-	
-cat << EOF > "$versaoDir/VERSAO.md"
-# Versão $versao
-
-$descricao
-EOF
-else
-	mkdir src dist docs 
-fi
-
 # ===== Criação de pacote =====
 # Pede se deseja criar um pacote, se sim, ele pede o pacote depois salva em um arquivo
 
@@ -131,21 +131,19 @@ if [[ "$opcao" = "s" ]]; then
 fi
 
 # ===== Arquivo de build =====
-#
+# Pede se o usuário quer um arquivo de construção, se sim, ele copia o arquivo de sua pasta de templates e manda para a do projeto
+# logo em seguida, dá permissão de execução a ele.
 
 read -p "Você deseja ter um arquivo de build para seu projeto (builder.sh) [ s / n ] " opcao
 
 if [[ "$opcao" = "s" ]]; then
 	cp "$HOME/$templatesDir/builder.sh" .
+	chmod +x "builder.sh"
 fi
 
+# ===== Classe =====
 
-
-
-
-
-
-
-
+read -p "Digite o nome da classe principal: " classe
+echo "$classe" > "$configDir/classe.txt"
 
 
