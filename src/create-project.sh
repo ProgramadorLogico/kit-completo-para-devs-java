@@ -30,8 +30,10 @@ if [[ -d "$projeto" ]]; then
 	echo "O projeto a ser criado já possui uma pasta de mesmo nome"
 	exit 1
 else
+	printf "Criando a pasta do projeto "
 	mkdir "$projeto"
 	cd "$projeto"
+	echo "[SUCESSO]"
 fi
 
 # ===== Criação de pasta de versão ===== 
@@ -48,18 +50,26 @@ if [[ "$opcao" = "s" ]]; then
 		versao="1.0"
 	fi
 
+	printf "Criando dados de versão... "
 	versaoDir="v - $versao"
+	echo "[SUCESSO]"
+	printf "Criando pastas e diretórios... "
 	mkdir "$versaoDir" "$versaoDir/src" "$versaoDir/dist" "$versaoDir/docs" "dist" "$configDir" "docs"
 	echo "$versao" > "$configDir/versao.txt"
+	echo "[SUCESSO]"
 	read -p "Escreva uma breve descrição da versão: " descricao
-	
+
+	printf "Fazendo a escritura do README.md... "
 cat << EOF > "$versaoDir/VERSAO.md"
 # Versão $versao
 
 $descricao
 EOF
+	echo "[SUCESSO]"
 else
+	printf "Criando diretórios... "
 	mkdir src dist docs "$configDir"
+	echo "[SUCESSO]"
 fi
 
 # ===== Classe =====
@@ -69,11 +79,15 @@ fi
 read -p "Digite o nome da classe principal: " classe
 
 if [[ "$classe" = "" ]]; then
-	echo "A classe não pode estar vazia! Definindo como Main"
+	echo "A classe não pode estar vazia!"
+	printf " Definindo como Main... "
 	classe="Main"
+	echo "[SUCESSO]"
 fi
 
+printf "Escrevendo dados... "
 echo "$classe" > "$configDir/classe.txt"
+echo "[SUCESSO]"
 
 # ===== Criação de README =====
 # Pede se deseja criar um README, se sim, ele pede o conteúdo do README e depois o gera
@@ -82,12 +96,14 @@ read -p "Deseja criar o arquivo README.md? [s / n] " opcao
  
 if [[ "$opcao" = "s" ]]; then
 	read -p "Digite uma breve descrição do projeto: " descricao
-	
+
+	printf "Escrevendo dados... "
 cat << EOF > README.md
 # README de $projeto
 
 $descricao
 EOF
+	echo "[SUCESSO]"
 fi
 
 # ===== Licença =====
@@ -103,29 +119,39 @@ if [[ "$opcao" = "s" ]]; then
 
 	case "$opcao" in
 		"1")
-			curl -L -s -o LICENSE "https://raw.githubusercontent.com/github/choosealicense.com/gh-pages/_licenses/mit.txt"
 			licenca="mit"
+			printf "Baixando a licença $licenca... "
+			curl -L -s -o LICENSE "https://raw.githubusercontent.com/github/choosealicense.com/gh-pages/_licenses/mit.txt"
 			echo "$licenca" > "$configDir/licenca.txt"
+			echo "[SUCESSO]"
 			;;
 		"2")
-			curl -L -s -o LICENSE "https://raw.githubusercontent.com/github/choosealicense.com/gh-pages/_licenses/apache-2.0.txt"
 			licenca="apache2"
+			printf "Baixando a licença $licenca... "
+			curl -L -s -o LICENSE "https://raw.githubusercontent.com/github/choosealicense.com/gh-pages/_licenses/apache-2.0.txt"
 			echo "$licenca" > "$configDir/licenca.txt"
+			echo "[SUCESSO]"
 			;;
 		"3")
-			curl -L -s -o LICENSE "https://www.gnu.org/licenses/gpl-3.0.txt"
 			licenca="gpl3"
+			printf "Baixando a licença $licenca... "
+			curl -L -s -o LICENSE "https://www.gnu.org/licenses/gpl-3.0.txt"
 			echo "$licenca" > "$configDir/licenca.txt"
+			echo "[SUCESSO]"
 			;;
 		"4")
-			curl -L -s -o LICENSE "https://raw.githubusercontent.com/github/choosealicense.com/gh-pages/_licenses/bsd-3-clause.txt"
 			licenca="clause"
+			printf "Baixando a licença $licenca... "
+			curl -L -s -o LICENSE "https://raw.githubusercontent.com/github/choosealicense.com/gh-pages/_licenses/bsd-3-clause.txt"
 			echo "$licenca" > "$configDir/licenca.txt"
+			echo "[SUCESSO]"
 			;;
 		"5")
-			curl -L -s -o LICENSE "https://raw.githubusercontent.com/github/choosealicense.com/gh-pages/_licenses/isc.txt"
 			licenca="isc"
+			printf "Baixando a licença $licenca... "
+			curl -L -s -o LICENSE "https://raw.githubusercontent.com/github/choosealicense.com/gh-pages/_licenses/isc.txt"
 			echo "$licenca" > "$configDir/licenca.txt"
+			echo "[SUCESSO]"
 			;;
 		*)
 			echo "Opção inválida!"
@@ -140,16 +166,33 @@ read -p "Deseja criar um pacote? [s / n] " opcao
 
 if [[ "$opcao" = "s" ]]; then
 	read -p "Digite o pacote: " pacote
+	printf "Escrevendo dados... "
 	echo "$pacote" > "$configDir/pacote.txt"
+	echo "[SUCESSO]"
 fi
 
 # ===== Arquivo de build =====
 # Pede se o usuário quer um arquivo de construção, se sim, ele copia o arquivo de sua pasta de templates e manda para a do projeto
 # logo em seguida, dá permissão de execução a ele.
 
-read -p "Você deseja ter um arquivo de build para seu projeto (builder.sh) [ s / n ] " opcao
+read -p "Você deseja ter um arquivo de build para seu projeto (builder.sh) [s / n] " opcao
 
 if [[ "$opcao" = "s" ]]; then
+	printf "Copiando dados... " 
 	cp "$HOME/$templatesDir/builder.sh" .
+	echo "[SUCESSO]"
+	printf "Permitindo execução de arquivos... "
 	chmod +x "builder.sh"
+	echo "[SUCESSO]"
 fi
+
+echo ""
+echo "===== Informações ====="
+echo "Nome do projeto: $projeto"
+echo "Versão atual: $versao"
+echo "Licença: $licenca"
+echo "Classe principal: $classe"
+echo "Pacote: $pacote"
+echo ""
+read -p "Pressione ENTER para finalizar..."
+
