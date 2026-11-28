@@ -48,9 +48,9 @@ if [[ "$opcao" = "s" ]]; then
 		versao="1.0"
 	fi
 
-	echo "$versao" > "$configDir/versao.txt"
 	versaoDir="v - $versao"
-	mkdir "$versaoDir" "$versaoDir/src" "$versaoDir/dist" "$versaoDir/docs" "dist"
+	mkdir "$versaoDir" "$versaoDir/src" "$versaoDir/dist" "$versaoDir/docs" "dist" "$configDir" "docs"
+	echo "$versao" > "$configDir/versao.txt"
 	read -p "Escreva uma breve descrição da versão: " descricao
 	
 cat << EOF > "$versaoDir/VERSAO.md"
@@ -59,16 +59,24 @@ cat << EOF > "$versaoDir/VERSAO.md"
 $descricao
 EOF
 else
-	mkdir src dist docs 
+	mkdir src dist docs "$configDir"
 fi
 
-# ===== Criação de pastas e recursos =====
-# Primeiro ele cria a pasta de configuração que é muito essencial, depois, pede se o usuário deseja criar um arquivo de descrição README.md,
-# caso aceite, ele pede a descrição, depois escreve um arquivo usando o "cat". Então ele pede se deseja criar também um arquivo de licença
-# se sim, mostra todas as licenças disponíveis e então pede qual escolher, então baixa a licença conforme escolhido, caso não escolha
-# nenhuma válida, ele mostra um aviso e continua sem criar uma licença.
+# ===== Classe =====
+# Pede o nome da classe principal, então verifica se está vazia, se estiver, ele define como Main,
+# depois ele salva no arquivo de configuração
 
-mkdir "$configDir"
+read -p "Digite o nome da classe principal: " classe
+
+if [[ "$classe" = "" ]]; then
+	echo "A classe não pode estar vazia! Definindo como Main"
+	classe="Main"
+fi
+
+echo "$classe" > "$configDir/classe.txt"
+
+# ===== Criação de README =====
+# Pede se deseja criar um README, se sim, ele pede o conteúdo do README e depois o gera
 
 read -p "Deseja criar o arquivo README.md? [s / n] " opcao
  
@@ -81,6 +89,11 @@ cat << EOF > README.md
 $descricao
 EOF
 fi
+
+# ===== Licença =====
+# Pede se deseja uma licença, se sim, ele mostra todas as licenças e pede uma, conforme o resultado,
+# As licenças são baixadas de suas fontes para o projeto, se nenhuma válida for escolhida, então ele
+# não cria nenhuma licença.
  
 read -p "Deseja um arquivo de licença? [s / n] " opcao
  
@@ -90,27 +103,27 @@ if [[ "$opcao" = "s" ]]; then
 
 	case "$opcao" in
 		"1")
-			curl -L -o LICENSE "https://raw.githubusercontent.com/github/choosealicense.com/gh-pages/_licenses/mit.txt"
+			curl -L -s -o LICENSE "https://raw.githubusercontent.com/github/choosealicense.com/gh-pages/_licenses/mit.txt"
 			licenca="mit"
 			echo "$licenca" > "$configDir/licenca.txt"
 			;;
 		"2")
-			curl -L -o LICENSE "https://raw.githubusercontent.com/github/choosealicense.com/gh-pages/_licenses/apache-2.0.txt"
+			curl -L -s -o LICENSE "https://raw.githubusercontent.com/github/choosealicense.com/gh-pages/_licenses/apache-2.0.txt"
 			licenca="apache2"
 			echo "$licenca" > "$configDir/licenca.txt"
 			;;
 		"3")
-			curl -L -o LICENSE "https://www.gnu.org/licenses/gpl-3.0.txt"
+			curl -L -s -o LICENSE "https://www.gnu.org/licenses/gpl-3.0.txt"
 			licenca="gpl3"
 			echo "$licenca" > "$configDir/licenca.txt"
 			;;
 		"4")
-			curl -L -o LICENSE "https://raw.githubusercontent.com/github/choosealicense.com/gh-pages/_licenses/bsd-3-clause.txt"
+			curl -L -s -o LICENSE "https://raw.githubusercontent.com/github/choosealicense.com/gh-pages/_licenses/bsd-3-clause.txt"
 			licenca="clause"
 			echo "$licenca" > "$configDir/licenca.txt"
 			;;
 		"5")
-			curl -L -o LICENSE "https://raw.githubusercontent.com/github/choosealicense.com/gh-pages/_licenses/isc.txt"
+			curl -L -s -o LICENSE "https://raw.githubusercontent.com/github/choosealicense.com/gh-pages/_licenses/isc.txt"
 			licenca="isc"
 			echo "$licenca" > "$configDir/licenca.txt"
 			;;
@@ -140,10 +153,3 @@ if [[ "$opcao" = "s" ]]; then
 	cp "$HOME/$templatesDir/builder.sh" .
 	chmod +x "builder.sh"
 fi
-
-# ===== Classe =====
-
-read -p "Digite o nome da classe principal: " classe
-echo "$classe" > "$configDir/classe.txt"
-
-

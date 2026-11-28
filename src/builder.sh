@@ -1,27 +1,42 @@
+#!/usr/bin/env bash
+
 # Para se ocorrer erros
 set -e
 
 # Variáveis
-CLASSE="Main"
-pastaC=".project-config"
+classe=""
+configDir=".project-config"
+pacote=""
 
-# Tenta carregar o arquivo de classe
-if [[ -d "$pastaC" ]]; then
-	CLASSE=$(cat ".project-config/classe.txt")
-else
-	echo "Pasta de configuração não encontrada"
-	read -p "Digite o nome da classe principal: " CLASSE
+# ===== Carregamento de arquivo =====
+# Verifica se a pasta de configuração (.project-config) existe, se existir ele atribui os valores devidos a suas variáveis
+if [[ -d "$configDir" ]]; then
 
-	# Verifica se a pasta de configuração existe existe
-	if [[ -d "$pastaC" ]]; then
-		echo "$classe" > "$pastaC/classe.txt"
+	if [[ test -f "/$configDir/classe.txt" ]]; then
+		classe=$(cat "configDir/classe.txt")
 	else
-		mkdir "$pastaC" 
-		echo "$classe" > "$pastaC/classe.txt"
+		echo "O arquivo $configDir/classe.txt não foi encontrado"
+		read -p "Digite o nome da classe principal: " classe
 	fi
+
+	if [[ test -f "/$configDir/pacote.txt" ]]; then
+		pacote=$(cat "configDir/pacote.txt")
+	else
+		echo "O arquivo $configDir/pacote.txt não foi encontrado"
+		read -p "Digite o pacote [Vazio para continuar sem pacote]: " pacote 
+	fi
+	
+else
+	echo "O arquivo $configDir/classe.txt não foi encontrado"
+    read -p "Digite o nome da classe principal: " classe
+	echo "O arquivo $configDir/pacote.txt não foi encontrado"
+	read -p "Digite o pacote [Vazio para continuar sem pacote]: " pacote 
+    
+	mkdir "$configDir" 
+	echo "$classe" > "$configDir/classe.txt"
+	echo "$pacote" > "$configDir/pacote.txt"
 fi
 
-# Verifica se a pasta bin existe
 if [[ -d bin ]]; then
 	rm -rf bin
 	mkdir bin
@@ -29,22 +44,8 @@ else
 	mkdir bin
 fi
 
-# Pede o que fazer
-echo "1 - Iniciar copilação"
-echo "0 - Abortar"
-read -p "Escolha a opção desejada: " opcao
-
-# Válida a opção
-if [[ "$opcao" = "1" ]]; then
-	find src -name "*.java" | xargs javac -d bin
-	echo ""
-	java -cp bin "$CLASSE"
-	echo ""
-	read -p "Pressione ENTER para finalizar..."
-elif [[ "$opcao" = "0" ]]; then
-	echo "Abortando"
-	exit 0
-else
-	echo "Nenhuma opção válida escolhida"
-	exit 1
-fi
+find src -name "*.java" | xargs javac -d bin
+echo ""
+java -cp bin "$pacote$classe"
+echo ""
+read -p "Pressione ENTER para finalizar..."
