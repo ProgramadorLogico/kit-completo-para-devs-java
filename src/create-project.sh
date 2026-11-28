@@ -11,6 +11,7 @@ pacote=""
 projeto=""
 configDir=".project-config"
 licenca=""
+templatesDir=".kit-completo-para-devs-java"
 
 # ===== Criação do projeto =====
 # Pede o nome do projeto, verifica se o nome do projeto está vazio, se sim, mostra um erro e então fecha senão, pede o diretório de destino
@@ -25,17 +26,6 @@ if [[ "$projeto" = "" ]]; then
 	exit 1
 fi
 
-read -p "Qual será o diretório de destinho do projeto? [Vazio para sua pasta pessoal] " caminho
- 
-if [[ -d "$caminho" ]]; then
-	cd "$caminho"
-elif [[ "$caminho" = "" ]]; then
-	cd 
-else
-	echo "Você não digitou um caminho de destino válido"
-	exit 1
-fi
- 
 if [[ -d "$projeto" ]]; then
 	echo "O projeto a ser criado já possui uma pasta de mesmo nome"
 	exit 1
@@ -140,7 +130,14 @@ if [[ "$opcao" = "s" ]]; then
 	echo "$pacote" > "$configDir/pacote.txt"
 fi
 
+# ===== Arquivo de build =====
+#
 
+read -p "Você deseja ter um arquivo de build para seu projeto (builder.sh) [ s / n ] " opcao
+
+if [[ "$opcao" = "s" ]]; then
+	cp "$HOME/$templatesDir/builder.sh" .
+fi
 
 
 
