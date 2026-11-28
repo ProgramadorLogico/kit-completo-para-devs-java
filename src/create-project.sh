@@ -30,7 +30,7 @@ if [[ -d "$projeto" ]]; then
 	echo "O projeto a ser criado já possui uma pasta de mesmo nome"
 	exit 1
 else
-	printf "Criando a pasta do projeto "
+	printf "Criando a pasta do projeto... "
 	mkdir "$projeto"
 	cd "$projeto"
 	echo "[SUCESSO]"
